@@ -11,7 +11,7 @@ END = START + pd.Timedelta(days=1)
 MONTH = DAY[:7]
 
 TRIP_COLS = [
-    "trip_id", "provider_id", "pickup_zone_id", "dropoff_zone_id",
+    "trip_id", "provider_id", "pickup_location_id", "dropoff_location_id",
     "pickup_at", "dropoff_at", "trip_distance", "fare_amount", "tip_amount",
     "tolls_amount", "congestion_surcharge", "airport_fee", "cbd_congestion_fee",
     "source_file",
@@ -36,7 +36,7 @@ def copy_df(cur, df, table, cols):
 
 
 def clean(df, zone_ids):
-    key = ["pickup_at", "dropoff_at", "pickup_zone_id", "dropoff_zone_id",
+    key = ["pickup_at", "dropoff_at", "pickup_location_id", "dropoff_location_id",
            "trip_distance", "fare_amount"]
     ok = (
         df[key].notna().all(axis=1)
@@ -44,8 +44,8 @@ def clean(df, zone_ids):
         & (df["trip_distance"] > 0)
         & (df["fare_amount"] >= 0)
         & (df["dropoff_at"] >= df["pickup_at"])
-        & df["pickup_zone_id"].isin(zone_ids)
-        & df["dropoff_zone_id"].isin(zone_ids)
+        & df["pickup_location_id"].isin(zone_ids)
+        & df["dropoff_location_id"].isin(zone_ids)
     )
     return df[ok].copy()
 
@@ -68,7 +68,7 @@ def load_yellow(cur, next_id, zone_ids):
     )
     df = df.rename(columns={
         "tpep_pickup_datetime": "pickup_at", "tpep_dropoff_datetime": "dropoff_at",
-        "PULocationID": "pickup_zone_id", "DOLocationID": "dropoff_zone_id",
+        "PULocationID": "pickup_location_id", "DOLocationID": "dropoff_location_id",
         "Airport_fee": "airport_fee", "payment_type": "payment_type_id",
         "RatecodeID": "rate_code_id",
     })
@@ -105,7 +105,7 @@ def load_fhvhv(cur, next_id, zone_ids):
     )
     df = df.rename(columns={
         "pickup_datetime": "pickup_at", "dropoff_datetime": "dropoff_at",
-        "PULocationID": "pickup_zone_id", "DOLocationID": "dropoff_zone_id",
+        "PULocationID": "pickup_location_id", "DOLocationID": "dropoff_location_id",
         "trip_miles": "trip_distance", "base_passenger_fare": "fare_amount",
         "tips": "tip_amount", "tolls": "tolls_amount",
         "request_datetime": "request_at", "on_scene_datetime": "on_scene_at",
