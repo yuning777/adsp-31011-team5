@@ -66,6 +66,8 @@ EER model, one sample day            |
 - `taxi_zone` is referenced twice by `trip`, through `pickup_location_id` and `dropoff_location_id`.
 - `service_provider`, `payment_type` and `rate_code` are lookup tables.
 
+See [docs/architecture.md](docs/architecture.md) for the OLTP vs Lakehouse tradeoffs.
+
 ## Data Quality
 
 Results from `profiling/profile_tlc.py` on all six months:
