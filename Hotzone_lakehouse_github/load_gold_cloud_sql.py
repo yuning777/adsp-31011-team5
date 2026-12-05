@@ -9,20 +9,20 @@ import psycopg2
 
 TABLE = "public.gold_zone_hourly_demand"
 COLUMNS = (
-    "pickup_date", "pickup_hour", "pickup_zone_id", "provider_id",
+    "pickup_date", "pickup_hour", "pickup_location_id", "provider_id",
     "trips", "avg_fare", "avg_tip", "avg_distance",
 )
 DDL = f"""
 CREATE TABLE IF NOT EXISTS {TABLE} (
     pickup_date DATE NOT NULL,
     pickup_hour SMALLINT NOT NULL CHECK (pickup_hour BETWEEN 0 AND 23),
-    pickup_zone_id INTEGER NOT NULL,
+    pickup_location_id INTEGER NOT NULL,
     provider_id SMALLINT NOT NULL CHECK (provider_id IN (1, 2, 3)),
     trips BIGINT NOT NULL CHECK (trips > 0),
     avg_fare NUMERIC(20,4) NOT NULL CHECK (avg_fare >= 0),
     avg_tip NUMERIC(20,4),
     avg_distance NUMERIC(20,4) NOT NULL CHECK (avg_distance >= 0),
-    PRIMARY KEY (pickup_date, pickup_hour, pickup_zone_id, provider_id)
+    PRIMARY KEY (pickup_date, pickup_hour, pickup_location_id, provider_id)
 )
 """
 

@@ -7,7 +7,7 @@ from uuid import uuid4
 from pyspark.sql import functions as F
 
 GOLD_COLUMNS = (
-    "pickup_date", "pickup_hour", "pickup_zone_id", "provider_id",
+    "pickup_date", "pickup_hour", "pickup_location_id", "provider_id",
     "trips", "avg_fare", "avg_tip", "avg_distance",
 )
 
@@ -64,8 +64,8 @@ def standardize(raw, service):
     # original trips may have identical values in the shared projection.
     return raw.dropDuplicates().select(
         provider.alias("provider_id"),
-        F.expr("try_cast(PULocationID AS INT)").alias("pickup_zone_id"),
-        F.expr("try_cast(DOLocationID AS INT)").alias("dropoff_zone_id"),
+        F.expr("try_cast(PULocationID AS INT)").alias("pickup_location_id"),
+        F.expr("try_cast(DOLocationID AS INT)").alias("dropoff_location_id"),
         F.expr(f"try_cast({pickup} AS TIMESTAMP_NTZ)").alias("pickup_at"),
         F.expr(f"try_cast({dropoff} AS TIMESTAMP_NTZ)").alias("dropoff_at"),
         F.expr(f"try_cast({distance} AS DECIMAL(18,6))").alias("trip_distance"),
@@ -76,8 +76,8 @@ def standardize(raw, service):
 
 
 def clean_trips(trips, zones, start, end):
-    pickups = zones.select(F.col("location_id").alias("pickup_zone_id"))
-    dropoffs = zones.select(F.col("location_id").alias("dropoff_zone_id"))
+    pickups = zones.select(F.col("location_id").alias("pickup_location_id"))
+    dropoffs = zones.select(F.col("location_id").alias("dropoff_location_id"))
     return (
         trips.withColumn("pickup_date", F.to_date("pickup_at"))
         .where(
@@ -90,8 +90,8 @@ def clean_trips(trips, zones, start, end):
             & (F.col("fare_amount") >= 0)
             & (F.col("dropoff_at") >= F.col("pickup_at"))
         )
-        .join(pickups, "pickup_zone_id", "left_semi")
-        .join(dropoffs, "dropoff_zone_id", "left_semi")
+        .join(pickups, "pickup_location_id", "left_semi")
+        .join(dropoffs, "dropoff_location_id", "left_semi")
         .withColumn("pickup_hour", F.hour("pickup_at"))
     )
 
