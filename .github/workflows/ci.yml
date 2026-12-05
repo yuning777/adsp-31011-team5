@@ -51,3 +51,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build ingestion image
         run: docker build -t hotzone-ingest .
+
+  sql-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install sqlfluff
+        run: pip install sqlfluff==3.2.5
+      - name: Lint SQL files
+        run: sqlfluff lint database/ tests/
