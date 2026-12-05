@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check Python syntax
+        run: python -m compileall -q .
+
+  postgres-schema:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: hotzone
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: hotzone
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create schema
+        run: psql -v ON_ERROR_STOP=1 -f database/schema.sql
+      - name: Load lookup data
+        run: psql -v ON_ERROR_STOP=1 -f database/seed_lookups.sql
+      - name: Check keys and constraints
+        run: psql -v ON_ERROR_STOP=1 -f tests/check_schema.sql
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ingestion image
+        run: docker build -t hotzone-ingest .

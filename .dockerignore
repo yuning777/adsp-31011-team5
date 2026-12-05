@@ -1,0 +1,9 @@
+.git
+data/
+*.parquet
+*.zip
+*.pptx
+*.mwb
+*.bak
+reports/
+docs/
