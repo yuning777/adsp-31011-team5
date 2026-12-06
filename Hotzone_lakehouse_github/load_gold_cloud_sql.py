@@ -22,8 +22,15 @@ CREATE TABLE IF NOT EXISTS {TABLE} (
     avg_fare NUMERIC(20,4) NOT NULL CHECK (avg_fare >= 0),
     avg_tip NUMERIC(20,4),
     avg_distance NUMERIC(20,4) NOT NULL CHECK (avg_distance >= 0),
+    pickup_borough VARCHAR(50),
+    pickup_zone_name VARCHAR(100),
     PRIMARY KEY (pickup_date, pickup_hour, pickup_location_id, provider_id)
 )
+"""
+
+ALTERS = f"""
+ALTER TABLE {TABLE} ADD COLUMN IF NOT EXISTS pickup_borough VARCHAR(50);
+ALTER TABLE {TABLE} ADD COLUMN IF NOT EXISTS pickup_zone_name VARCHAR(100)
 """
 
 
@@ -32,6 +39,7 @@ def load(conn, files, start, end, expected_rows, expected_trips):
     with conn, conn.cursor() as cur:
         cur.execute("SELECT pg_advisory_xact_lock(%s)", (31011005,))
         cur.execute(DDL)
+        cur.execute(ALTERS)
         cur.execute(f"CREATE TEMP TABLE gold_stage (LIKE {TABLE} INCLUDING ALL) ON COMMIT DROP")
         for path in files:
             with path.open(encoding="utf-8", newline="") as stream:
@@ -51,7 +59,12 @@ def load(conn, files, start, end, expected_rows, expected_trips):
             f"DELETE FROM {TABLE} WHERE pickup_date >= %s AND pickup_date < %s",
             (start, end),
         )
-        cur.execute(f"INSERT INTO {TABLE} ({columns}) SELECT {columns} FROM gold_stage")
+        staged = ", ".join(f"s.{c}" for c in COLUMNS)
+        cur.execute(
+            f"INSERT INTO {TABLE} ({columns}, pickup_borough, pickup_zone_name) "
+            f"SELECT {staged}, z.borough, z.zone_name FROM gold_stage s "
+            "LEFT JOIN public.taxi_zone z ON z.location_id = s.pickup_location_id"
+        )
     print(f"Loaded {rows:,} Gold rows covering {trips:,} trips into {TABLE}.")
 
 
