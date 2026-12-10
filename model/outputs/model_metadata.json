@@ -1,0 +1,36 @@
+{
+    "model_type": "LightGBM Regressor",
+    "forecast_horizon_hours": 1,
+    "target": "total_trips",
+    "number_of_zones": 261,
+    "training_period": "2026-04-08 to 2026-07-31",
+    "validation_period": "2026-08-01 to 2026-08-31",
+    "test_period": "2026-09-01 to 2026-09-30",
+    "best_iteration": 999,
+    "features": [
+        "pickup_location_id",
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "is_rush_hour",
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_24",
+        "lag_48",
+        "lag_168",
+        "rolling_mean_3",
+        "rolling_mean_24",
+        "rolling_mean_168",
+        "rolling_std_24"
+    ],
+    "categorical_features": [
+        "pickup_location_id"
+    ],
+    "lightgbm_version": "4.7.0",
+    "prediction_lower_bound": 0,
+    "test_mae": 14.139180248176686,
+    "test_rmse": 27.92341043482507,
+    "test_r2": 0.9696840016776611
+}
