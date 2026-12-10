@@ -1,0 +1,4 @@
+"provider_id","provider_name","total_trips","weighted_avg_fare","weighted_avg_tip","weighted_avg_distance","fare_per_mile","overall_tip_rate_pct"
+"2","Uber","91377484","28.48","1.24","5.04","5.65","4.35"
+"3","Lyft","34879135","26.58","1.41","4.77","5.57","5.29"
+"1","Yellow Taxi","21697462","21.49","2.94","5.30","4.05","13.70"
