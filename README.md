@@ -53,9 +53,14 @@ EER model, one sample day            |
 | `database/run_sql.py` | Runs SQL files against Cloud SQL |
 | `database/load_trips.py` | Cleans one day of trips and loads it into Cloud SQL |
 | `Hotzone_lakehouse_github/` | Databricks Medallion pipeline and Gold table loader |
+| `analysis/` | SQL business analysis for Q1–Q3 and data validation |
+| `results/` | Query results exported as CSV |
+| `model/` | LightGBM demand forecasting notebook, charts and outputs |
+| `dashboard/` | Tableau dashboard (packaged workbook) |
 | `docs/eer.png` | EER diagram |
+| `docs/architecture.md` | OLTP vs Lakehouse design and tradeoffs |
 | `tests/check_schema.sql` | Checks tables, foreign keys and constraints |
-| `.github/workflows/ci.yml` | CI: Python syntax, PostgreSQL schema test, Docker build |
+| `.github/workflows/ci.yml` | CI: Python syntax, PostgreSQL schema test, Docker build, SQL lint |
 
 ## Data Model (OLTP)
 
@@ -135,7 +140,27 @@ See `Hotzone_lakehouse_github/README.md`.
 
 ### 6. Analysis and Dashboard
 
-See the dashboard folder. The twbx file of the analysis results and dashboard is included.
+**SQL analysis** (`analysis/`, run against Cloud SQL; outputs saved in `results/`)
+
+| File | Question |
+|---|---|
+| `data_validation.sql` | Coverage checks on the Gold and trip tables |
+| `q1_demand_analysis.sql` | Q1: Which zones and hours have the most trips? |
+| `q2_fare_tip_analysis.sql` | Q2: How do fares and tips change by time and distance? |
+| `q3_provider_comparison.sql` | Q3: How do Yellow taxis compare with Uber and Lyft? |
+
+```bash
+export PGPASSWORD=...   # never commit the password
+psql -h 34.58.3.168 -U postgres -d hotzone -f analysis/q1_demand_analysis.sql
+```
+
+**Demand prediction** (`model/`)
+
+Open `model/demand_prediction.ipynb` and run all cells. It trains a LightGBM model on zone-hourly demand and compares it with baseline models. Outputs (model file, metrics, predictions) are saved in `model/outputs/`.
+
+**Dashboard** (`dashboard/`)
+
+Open `dashboard/HotZone_Analytics_Dashboard.twbx` in Tableau Desktop or Tableau Reader. The packaged workbook includes its data.
 
 ## CI
 
