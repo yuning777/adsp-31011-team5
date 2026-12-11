@@ -41,3 +41,15 @@ Reitz, K. (n.d.). *Requests: HTTP for humans*. https://requests.readthedocs.io/
 Docker. (n.d.). *Docker documentation*. https://docs.docker.com/
 
 GitHub. (n.d.). *GitHub Actions documentation*. https://docs.github.com/actions
+
+## Analytics and Visualization
+
+Apache Software Foundation. (n.d.). *Apache Spark documentation (PySpark)*. https://spark.apache.org/docs/latest/api/python/
+
+Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., & Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems, 30*, 3146–3154.
+
+Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. *Computing in Science & Engineering, 9*(3), 90–95. https://doi.org/10.1109/MCSE.2007.55
+
+Tableau Software. (n.d.). *Tableau Desktop help*. https://help.tableau.com/current/pro/desktop/en-us/
+
+SQLFluff. (n.d.). *SQLFluff documentation*. https://docs.sqlfluff.com/
