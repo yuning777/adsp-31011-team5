@@ -160,7 +160,14 @@ Open `model/demand_prediction.ipynb` and run all cells. It trains a LightGBM mod
 
 **Dashboard** (`dashboard/`)
 
-Open `dashboard/HotZone_Analytics_Dashboard.twbx` in Tableau Desktop or Tableau Reader. The packaged workbook includes its data.
+The HotZone Analytics dashboard connects directly to the PostgreSQL database hosted on Google Cloud SQL, using the `demand_predictions`, `taxi_zone`, and `model_comparison` tables.
+
+Two versions are provided:
+
+- **Live Version:** Connects directly to Cloud SQL and requires database access.
+- **Offline Version:** Uses packaged Tableau data extracts, allowing users to explore the dashboard without an active database connection.
+
+Both versions provide the same interactive visualizations and filtering capabilities.
 
 ## CI
 
