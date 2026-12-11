@@ -135,7 +135,7 @@ See `Hotzone_lakehouse_github/README.md`.
 
 ### 6. Analysis and Dashboard
 
-To be added.
+See the dashboard folder. The twbx file of the analysis results and dashboard is included.
 
 ## CI
 
